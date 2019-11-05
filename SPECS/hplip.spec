@@ -7,7 +7,7 @@
 Summary: HP Linux Imaging and Printing Project
 Name: hplip
 Version: 3.18.4
-Release: 7%{?dist}
+Release: 9%{?dist}
 License: GPLv2+ and MIT and BSD and IJG and Public Domain and GPLv2+ with exceptions and ISC
 
 Url: https://developers.hp.com/hp-linux-imaging-and-printing
@@ -44,6 +44,7 @@ Patch27: hplip-check-cups.patch
 Patch28: hplip-colorlaserjet-mfp-m278-m281.patch
 Patch30: hplip-typo.patch
 Patch31: hplip-keyserver.patch
+Patch32: hplip-covscan.patch
 
 Requires: %{name}-libs%{?_isa} = %{version}-%{release}
 Requires: python3-pillow
@@ -249,6 +250,9 @@ rm prnt/hpcups/ErnieFilter.{cpp,h} prnt/hpijs/ernieplatform.h
 
 # 1649487 - Retrieve public key from pool of keyservers
 %patch31 -p1 -b .keyserver
+
+# 1602547 - Please review important issues found by covscan in "hplip-3.18.4-2.el8+7" package
+%patch32 -p1 -b .covscan
 
 sed -i.duplex-constraints \
     -e 's,\(UIConstraints.* \*Duplex\),//\1,' \
@@ -534,6 +538,12 @@ rm -f %{buildroot}%{_sysconfdir}/xdg/autostart/hplip-systray.desktop
 %config(noreplace) %{_sysconfdir}/sane.d/dll.d/hpaio
 
 %changelog
+* Fri Jun 14 2019 Tomas Korbar <tkorbar@redhat.com> - 3.18.4-9
+- update patch for covscan bug rhbz#1602547
+
+* Wed Jun 12 2019 Tomas Korbar <tkorbar@redhat.com> - 3.18.4-8
+- 1602547 - Please review important issues found by covscan in "hplip-3.18.4-2.el8+7" package
+
 * Tue Dec 04 2018 Zdenek Dohnal <zdohnal@redhat.com> - 3.18.4-7
 - fixing rpmdiff license error found during errata checks for rhbz#1633680
 
