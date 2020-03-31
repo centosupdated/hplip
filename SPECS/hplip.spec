@@ -7,7 +7,7 @@
 Summary: HP Linux Imaging and Printing Project
 Name: hplip
 Version: 3.15.9
-Release: 3%{?dist}
+Release: 5%{?dist}
 License: GPLv2+ and MIT
 Group: System Environment/Daemons
 
@@ -15,6 +15,7 @@ Url: http://hplip.sourceforge.net/
 Source0: http://downloads.sourceforge.net/sourceforge/hplip/hplip-%{version}.tar.gz
 Source1: hpcups-update-ppds.sh
 Source2: copy-deviceids.py
+Source3: hp-officejet_pro_8720.ppd.gz
 Patch1: hplip-pstotiff-is-rubbish.patch
 Patch2: hplip-strstr-const.patch
 Patch3: hplip-ui-optional.patch
@@ -39,6 +40,8 @@ Patch21: hplip-no-write-bytecode.patch
 Patch22: hplip-silence-ioerror.patch
 Patch23: hplip-stuck-plugin.patch
 Patch24: hplip-do-not-crash-on-usb-failure.patch
+Patch25: hplip-pgp-keyserver-pool.patch
+Patch26: hplip-backport-officejet-pro-8720-driver.patch
 
 %global hpijs_epoch 1
 Requires: hpijs%{?_isa} = %{hpijs_epoch}:%{version}-%{release}
@@ -230,6 +233,12 @@ done
 # hp/hpfax backends crash when no USB is available (bug #1332714).
 %patch24 -p1 -b .hplip-usb-no-crash
 
+# Retrieve public key from pool of keyservers (bug #1649787)
+%patch25 -p1 -b .add-keyserver-pool
+
+# Backport HP OfficeJet 8720 printer driver from newer hplip (bug #1694806)
+%patch26 -p1 -b .offc-jet-8720-drvr
+
 sed -i.duplex-constraints \
     -e 's,\(UIConstraints.* \*Duplex\),//\1,' \
     prnt/drv/hpcups.drv.in
@@ -240,6 +249,9 @@ find -name '*.py' -print0 | xargs -0 \
 sed -i.env-python -e 's,^#!/usr/bin/env python,#!/usr/bin/python,' \
     prnt/filters/hpps \
     fax/filters/pstotiff
+
+# add backported driver for officejet 8720
+cp -p %{SOURCE3} ./ppd/hpcups/
 
 %build
 %configure \
@@ -470,6 +482,12 @@ rm -f %{buildroot}%{_sysconfdir}/xdg/autostart/hplip-systray.desktop
 %postun libs -p /sbin/ldconfig
 
 %changelog
+* Wed Aug 21 2019 Tomas Korbar <tkorbar@redhat.com> - 3.15.9-5
+- 1694806 - Backport HP OfficeJet 8720 printer driver from newer hplip
+
+* Tue Aug 06 2019 Tomas Korbar <tkorbar@redhat.com> - 3.15.9-4
+- 1649787 - Retrieve public key from pool of keyservers
+
 * Thu Nov 17 2016 Zdenek Dohnal <zdohnal@redhat.com> - 3.15.9-3
 - 1395862 - Missing dependency for hplip-3.15.9-2.el7.x86_64
 
